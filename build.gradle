@@ -7,22 +7,19 @@ version = '2.2'
 archivesBaseName = 'ChubFishingExpansion_2.2'
 
 java {
-    toolchain {
-        languageVersion = JavaLanguageVersion.of(8)
-    }
 }
 
 sourceSets {
     main {
         java.srcDirs = []
-        resources.srcDirs = []
+        resources.srcDirs = ['src/main/resources']
     }
 }
 
 jar {
-    // The source drop contains an already-compiled and asset-complete 1.12.2 mod.
-    // Package that tested artifact so Gradle builds the same JAR used in releases.
+    archiveFileName = 'ChubFishingExpansion_2.2_update.jar'
     from zipTree(file('ChubFishingExpansion_2.2_inventory_fix.jar'))
+    from 'src/main/resources'
     duplicatesStrategy = DuplicatesStrategy.INCLUDE
     manifest {
         attributes([

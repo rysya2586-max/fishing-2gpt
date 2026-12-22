@@ -1,0 +1,10 @@
+[
+  {
+    "modid": "chubfishing_exp",
+    "name": "Chub Fishing: Fishing System Update",
+    "description": "Updated Minecraft 1.12.2 fishing expansion package with inventory fixes and 43 fish species.",
+    "version": "2.2-update",
+    "mcversion": "1.12.2",
+    "authorList": ["ChubFishingTeam"]
+  }
+]

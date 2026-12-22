@@ -1,0 +1,11 @@
+Chub Fishing Expansion 2.2 Update
+
+Included update package:
+- Inventory and localization pass
+- Updated motorcycle and fish item names
+- Existing motorcycle engine, idle, rev and exhaust sounds
+- Existing fish and fishing action sounds
+- Existing 43-fish species catalog
+- Existing animated chub entity and custom fishing system resources
+
+This package is a resource and metadata update of the working JAR. It does not claim to replace compiled gameplay classes.
