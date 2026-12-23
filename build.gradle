@@ -7,11 +7,11 @@ buildscript {
         }
     }
     dependencies {
-        classpath 'net.minecraftforge.gradle:ForgeGradle:3.+'
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
     }
 }
 
-apply plugin: 'net.minecraftforge.gradle'
+apply plugin: 'net.minecraftforge.gradle.forge'
 
 repositories {
     mavenCentral()
@@ -28,7 +28,9 @@ archivesBaseName = 'ChubFishingExpansion'
 sourceCompatibility = targetCompatibility = '1.8'
 
 minecraft {
-    mappings channel: 'stable', version: '39'
+    version = '1.12.2-14.23.5.2847'
+    runDir = 'run'
+    mappings = 'stable_39'
 }
 
 configurations {
@@ -36,7 +38,6 @@ configurations {
 }
 
 dependencies {
-    minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2859'
     mcpMappings 'de.oceanlabs.mcp:mcp_stable:39-1.12@zip'
 }
 
