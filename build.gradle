@@ -28,7 +28,7 @@ archivesBaseName = 'ChubFishingExpansion'
 sourceCompatibility = targetCompatibility = '1.8'
 
 minecraft {
-    mappings channel: 'snapshot', version: '20171003'
+    mappings channel: 'stable', version: '39'
 }
 
 configurations {
@@ -37,7 +37,7 @@ configurations {
 
 dependencies {
     minecraft 'net.minecraftforge:forge:1.12.2-14.23.5.2859'
-    mcpMappings 'de.oceanlabs.mcp:mcp_snapshot:20171003@zip'
+    mcpMappings 'de.oceanlabs.mcp:mcp_stable:39-1.12@zip'
 }
 
 def remappedSourceDir = file("$buildDir/generated/sources/mcp/main")
