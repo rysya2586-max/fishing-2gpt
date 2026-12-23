@@ -1,38 +1,125 @@
-plugins {
-    id 'java'
+buildscript {
+    repositories {
+        mavenCentral()
+        maven {
+            name = 'MinecraftForge'
+            url = 'https://maven.minecraftforge.net/'
+        }
+    }
+    dependencies {
+        classpath 'net.minecraftforge.gradle:ForgeGradle:2.3-SNAPSHOT'
+    }
+}
+
+apply plugin: 'net.minecraftforge.gradle.forge'
+
+repositories {
+    mavenCentral()
+    maven {
+        name = 'MinecraftForge'
+        url = 'https://maven.minecraftforge.net/'
+    }
 }
 
 group = 'com.example.chubfishingexp'
-version = '2.2'
-archivesBaseName = 'ChubFishingExpansion_2.2'
+version = '2.3.0'
+archivesBaseName = 'ChubFishingExpansion'
 
-java {
+sourceCompatibility = targetCompatibility = '1.8'
+
+minecraft {
+    version = '1.12.2-14.23.5.2860'
+    runDir = 'run'
+    mappings = 'snapshot_20171003'
+}
+
+configurations {
+    mcpMappings
+}
+
+dependencies {
+    mcpMappings 'de.oceanlabs.mcp:mcp_snapshot:20171003@zip'
+}
+
+def remappedSourceDir = file("$buildDir/generated/sources/mcp/main")
+
+task remapRecoveredSources {
+    inputs.dir file('src/main/java')
+    inputs.files configurations.mcpMappings
+    outputs.dir remappedSourceDir
+
+    doLast {
+        Map<String, String> names = [:]
+        configurations.mcpMappings.files.each { archive ->
+            zipTree(archive).matching {
+                include 'methods.csv'
+                include 'fields.csv'
+            }.files.each { csv ->
+                csv.eachLine('UTF-8') { line ->
+                    String[] columns = line.split(',', 3)
+                    if (columns.length >= 2) {
+                        String srg = columns[0].replace('"', '').trim()
+                        String mapped = columns[1].replace('"', '').trim()
+                        if ((srg.startsWith('func_') || srg.startsWith('field_'))
+                            && !mapped.isEmpty() && mapped != srg) {
+                            names[srg] = mapped
+                        }
+                    }
+                }
+            }
+        }
+
+        if (names.isEmpty()) {
+            throw new GradleException('Could not load SRG-to-MCP names from the MCP mappings archive.')
+        }
+
+        String alternatives = names.keySet()
+            .sort { left, right -> right.length() <=> left.length() }
+            .collect { java.util.regex.Pattern.quote(it) }
+            .join('|')
+        java.util.regex.Pattern pattern =
+            java.util.regex.Pattern.compile('\\b(' + alternatives + ')\\b')
+
+        fileTree('src/main/java').matching { include '**/*.java' }.each { source ->
+            String content = source.getText('UTF-8')
+            java.util.regex.Matcher matcher = pattern.matcher(content)
+            StringBuffer mappedContent = new StringBuffer()
+            while (matcher.find()) {
+                String replacement = java.util.regex.Matcher.quoteReplacement(names[matcher.group(1)])
+                matcher.appendReplacement(mappedContent, replacement)
+            }
+            matcher.appendTail(mappedContent)
+
+            String relativePath = file('src/main/java').toURI().relativize(source.toURI()).getPath()
+            File target = new File(remappedSourceDir, relativePath)
+            target.parentFile.mkdirs()
+            target.setText(mappedContent.toString(), 'UTF-8')
+        }
+    }
 }
 
 sourceSets {
     main {
-        java.srcDirs = []
+        java.srcDirs = [remappedSourceDir]
         resources.srcDirs = ['src/main/resources']
     }
 }
 
+compileJava.dependsOn remapRecoveredSources
+
 jar {
-    archiveFileName = 'ChubFishingExpansion_2.2_update.jar'
-    from zipTree(file('ChubFishingExpansion_2.2_inventory_fix.jar'))
-    from 'src/main/resources'
-    duplicatesStrategy = DuplicatesStrategy.INCLUDE
     manifest {
         attributes([
-            'Specification-Title'   : 'chubfishingexp',
-            'Specification-Vendor'  : 'chubfishingexp',
-            'Specification-Version' : '1',
-            'Implementation-Title'  : project.name,
-            'Implementation-Version': project.version,
+            'Specification-Title'     : 'chubfishingexp',
+            'Specification-Vendor'    : 'chubfishingexp',
+            'Specification-Version'   : '1',
+            'Implementation-Title'    : project.name,
+            'Implementation-Version'  : project.version,
             'Implementation-Timestamp': new Date().format("yyyy-MM-dd'T'HH:mm:ssZ")
         ])
     }
 }
 
-tasks.withType(JavaCompile).configureEach {
+tasks.withType(JavaCompile) {
     options.encoding = 'UTF-8'
 }
